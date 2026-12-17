@@ -355,9 +355,19 @@ function vReport(id) {
       frame: `${p.partners.map(x => { const o = S.byId[x.id]; return o ? `<a class="partner" href="#/m/${o.id}"><b>${nmHtml(o)}</b><span class="grow small">${esc(x.why)}</span></a>` : ''; }).join('')}
         <div style="margin-top:8px;font-size:14px">${p.growth.map((g, i) => `<div><b style="color:var(--navy)">${['단기', '중기', '장기'][i]}</b> ${esc(g)}</div>`).join('')}</div>` },
   ];
+  // 7쪽: 11-28 역량분석DB(제공 가능·필요로 할 것·키워드·추천 협업 회원). 빈 값은 칸을 숨깁니다.
+  const db = p.db;
+  if (db) {
+    const recs = (db.recommend || []).map(x => S.byId[x]).filter(Boolean);
+    const box = (label, color, body) => body ? `<div class="strength" style="display:block"><div style="color:${color};font-size:14px">${label}</div>${body}</div>` : '';
+    const frame = box('제공 가능', 'var(--cyan)', esc(db.offer || '')) + box('필요로 할 것', '#ffd27a', esc(db.need || ''))
+      + box('키워드', 'var(--cyan)', (db.keywords || []).map(k => `#${esc(k)}`).join(' '))
+      + box('추천 협업 회원', '#ffd27a', recs.map(o => `<a href="#/m/${o.id}" style="color:inherit;display:inline-block;padding:6px 10px 6px 0;text-decoration:underline">${nmHtml(o)}</a>`).join(''));
+    if (frame) scenes.push({ light: false, h: '7. 주고받을 수 있는 것', narr: '명단·명함 기반 분석입니다. 회원 본인이 확인한 내용이 아닐 수 있습니다.', frame: `<div style="padding-top:30px">${frame}</div>` });
+  }
   view.innerHTML = `
     <div class="pad no-print" style="padding-bottom:0"><div class="btn-row"><button class="btn kakao" id="rk0">${I.kakao}카톡 보내기</button><button class="btn" data-act="print">${I.print}인쇄·PDF</button></div>
-      <p class="muted small" style="margin:12px 0 0">아래로 내리며 보세요 (6쪽)</p></div>
+      <p class="muted small" style="margin:12px 0 0">아래로 내리며 보세요 (${scenes.length}쪽)</p></div>
     <div class="sb-wrap" id="sb">${scenes.map((s, i) => `<article class="scene">
       <div class="frame ${s.light ? 'light' : ''}"><span class="scene-no">${i + 1} / ${scenes.length}</span>${s.frame}</div>
       <div class="cap"><h3>${s.h}</h3><div class="narr">${s.narr}</div></div></article>`).join('')}</div>

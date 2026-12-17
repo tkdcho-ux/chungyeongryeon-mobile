@@ -14,6 +14,8 @@ from cryptography.hazmat.primitives import hashes
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA, OUT, CODE_FILE = ROOT / "data", ROOT / "site" / "data.enc.json", ROOT / "data" / "access-code.txt"
 ITER = 310_000
+# 회원에게 보낼 묶음에서 빼는 역량DB 내부 메모 (2026-12-17 대표 승인)
+DB_PRIVATE = ("check", "confidence", "card", "attended1021")
 ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 헷갈리는 0/O, 1/I 제외
 
 
@@ -29,6 +31,9 @@ def main():
     m = json.loads((DATA / "members.json").read_text(encoding="utf-8"))
     p = json.loads((DATA / "profiles.json").read_text(encoding="utf-8"))
     g = json.loads((DATA / "growth-models.json").read_text(encoding="utf-8"))
+    for prof in p.get("profiles", {}).values():
+        for k in DB_PRIVATE:
+            prof.get("db", {}).pop(k, None)
     plain = {
         "members": m["members"], "groups": m["groups"], "updated": m.get("updated"),
         "profiles": p.get("profiles", {}), "models": g.get("models", []),
